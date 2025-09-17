@@ -2,53 +2,73 @@ using UnityEngine;
 
 public class SheepPlayerController : MonoBehaviour
 {
-    Rigidbody2D rb;
+    [Header("Movement")]
     public float moveSpeed = 6f;
-    public float jumpForce = 8f;
+    public float jumpForce = 12f;
 
     [Header("Ground Check")]
     public Transform groundCheck;
-    public float groundCheckRadius = 0.1f;
-    public LayerMask groundLayer;
+    public float groundCheckRadius = 0.08f;
+    public LayerMask groundLayer;   // ENDAST mark
 
+    Rigidbody2D rb;
+    SpriteRenderer sr;
     bool facingRight = true;
 
-    void Start()
+    [Header("Jumps")]
+    public int maxJumps = 2;        // 2 = dubbelhopp
+    int jumpsLeft;
+
+    public bool IsHidden { get; private set; }
+
+    void Awake()
     {
-        // Hämta Rigidbody2D-komponenten
         rb = GetComponent<Rigidbody2D>();
+        sr = GetComponent<SpriteRenderer>();
+        jumpsLeft = maxJumps;
     }
 
     void Update()
     {
-        // Rörelse vänster/höger (piltangenter eller A/D)
+        if (IsHidden) { rb.velocity = Vector2.zero; return; }
+
+        // markkoll
+        bool grounded = Physics2D.OverlapCircle(groundCheck.position, groundCheckRadius, groundLayer);
+        if (grounded) jumpsLeft = maxJumps;   // fyll på hopp när du är på marken
+
+        // sidled
         float x = Input.GetAxisRaw("Horizontal");
         rb.velocity = new Vector2(x * moveSpeed, rb.velocity.y);
 
-        // Hoppa (pil upp eller Space) om vi står på marken
-        bool grounded = Physics2D.OverlapCircle(groundCheck.position, groundCheckRadius, groundLayer);
-        if ((Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.Space)) && grounded)
+        // hopp
+        if (Input.GetButtonDown("Jump") && jumpsLeft > 0)
         {
-            rb.velocity = new Vector2(rb.velocity.x, jumpForce);
+            rb.velocity = new Vector2(rb.velocity.x, 0f);
+            rb.AddForce(Vector2.up * jumpForce, ForceMode2D.Impulse);
+            jumpsLeft--;
         }
 
-        // Vänd sprite
+        // vänd sprite
         if (x > 0 && !facingRight) Flip();
         else if (x < 0 && facingRight) Flip();
+    }
+
+    public void SetHidden(bool hidden)
+    {
+        IsHidden = hidden;
+        if (sr) sr.enabled = !hidden;
+        rb.velocity = Vector2.zero;
     }
 
     void Flip()
     {
         facingRight = !facingRight;
-        Vector3 scale = transform.localScale;
-        scale.x *= -1;
-        transform.localScale = scale;
+        var s = transform.localScale; s.x *= -1f; transform.localScale = s;
     }
 
-    // Så du kan se mark-check i Scene view
     void OnDrawGizmosSelected()
     {
-        if (groundCheck == null) return;
+        if (!groundCheck) return;
         Gizmos.color = Color.yellow;
         Gizmos.DrawWireSphere(groundCheck.position, groundCheckRadius);
     }

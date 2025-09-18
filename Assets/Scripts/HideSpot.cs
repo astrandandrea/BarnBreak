@@ -1,10 +1,11 @@
 using UnityEngine;
+using UnityEngine.Rendering; // för SortingGroup
 
 public class HideSpot : MonoBehaviour
 {
     [Header("Points")]
-    public Transform hidePoint;    // där spelaren “placeras” när gömd
-    public Transform exitPoint;    // var spelaren hamnar när den går ut
+    public Transform hidePoint;   // inne i huset, på marknivå
+    public Transform exitPoint;   // framför dörren, på marknivå
 
     [Header("Input")]
     public KeyCode enterKey1 = KeyCode.W;
@@ -13,7 +14,7 @@ public class HideSpot : MonoBehaviour
     public KeyCode exitKey2  = KeyCode.DownArrow;
 
     [Header("UI Prompt (optional)")]
-    public GameObject prompt; // text/ikon som kan visas vid dörren
+    public GameObject prompt;
 
     SheepPlayerController player;
     bool playerInTrigger;
@@ -34,9 +35,13 @@ public class HideSpot : MonoBehaviour
         var p = other.GetComponent<SheepPlayerController>();
         if (p != null && p == player)
         {
-            playerInTrigger = false;
-            if (prompt) prompt.SetActive(false);
-            player = null;
+            // Rensa bara om spelaren INTE är gömd
+            if (!player.IsHidden)
+            {
+                playerInTrigger = false;
+                if (prompt) prompt.SetActive(false);
+                player = null;
+            }
         }
     }
 
@@ -44,20 +49,45 @@ public class HideSpot : MonoBehaviour
     {
         if (player == null) return;
 
-        // gå in
+        // --- Gå in (W / Up) ---
         if (playerInTrigger && !player.IsHidden
             && (Input.GetKeyDown(enterKey1) || Input.GetKeyDown(enterKey2)))
         {
-            if (hidePoint) player.transform.position = hidePoint.position;
-            player.SetHidden(true);
-            if (prompt) prompt.SetActive(false);
+            HidePlayer();
         }
 
-        // gå ut
+        // --- Gå ut (S / Down) ---
         if (player.IsHidden && (Input.GetKeyDown(exitKey1) || Input.GetKeyDown(exitKey2)))
         {
-            player.SetHidden(false);
-            if (exitPoint) player.transform.position = exitPoint.position;
+            ExitPlayer();
+        }
+    }
+
+    void HidePlayer()
+    {
+        if (hidePoint) player.transform.position = hidePoint.position;
+        player.SetHidden(true);
+        if (prompt) prompt.SetActive(false);
+
+        // Lägg kycklingen bakom allt (Background)
+        var sg = player.GetComponentInChildren<SortingGroup>();
+        if (sg) sg.sortingLayerName = "Background";
+    }
+
+    void ExitPlayer()
+    {
+        player.SetHidden(false);
+        if (exitPoint) player.transform.position = exitPoint.position;
+
+        // Tillbaka framför miljön (Player)
+        var sg = player.GetComponentInChildren<SortingGroup>();
+        if (sg) sg.sortingLayerName = "Player";
+
+        // Om vi inte står kvar i triggern efter utgång, städa prompt/ref
+        if (!playerInTrigger)
+        {
+            if (prompt) prompt.SetActive(false);
+            player = null;
         }
     }
 }

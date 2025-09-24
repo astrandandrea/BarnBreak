@@ -67,6 +67,7 @@
     <Compile Include="Assets/FantasyMonsters/Scripts/Demo.cs" />
     <Compile Include="Assets/FantasyMonsters/Scripts/MonsterVariation.cs" />
     <Compile Include="Assets/Scripts/HideSpot.cs" />
+    <Compile Include="Assets/Scripts/KillZone.cs" />
     <Compile Include="Assets/FantasyMonsters/Scripts/LayerManager.cs" />
     <Compile Include="Assets/FantasyMonsters/Scripts/AnchorManager.cs" />
     <Compile Include="Assets/FantasyMonsters/Scripts/CustomGrid.cs" />

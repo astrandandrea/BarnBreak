@@ -1,108 +1,99 @@
 using UnityEngine;
 
-[RequireComponent(typeof(Rigidbody2D))]
-[RequireComponent(typeof(BoxCollider2D))]
-[DisallowMultipleComponent]
 public class SheepPlayerController : MonoBehaviour
 {
     [Header("Movement")]
-    public float moveSpeed = 6f;      // toppfart i sidled
-    public float jumpForce = 12f;     // hopp-impuls
+    public float moveSpeed = 6f;
+    public float jumpForce = 12f;
 
     [Header("Ground Check")]
-    public Transform groundCheck;     // ett barnobjekt under fötterna
+    public Transform groundCheck;
     public float groundCheckRadius = 0.08f;
-    public LayerMask groundLayer;     // mark (inte väggar/hus)
+    public LayerMask groundLayer;
 
-    [Header("Jumps")]
-    public int maxJumps = 2;          // 1 = enkelhopp, 2 = dubbelhopp
-    int jumpsLeft;
+    [Header("Anim")]
+    public float runThreshold = 2.0f;          // när vi vill byta till Run (om du använder Run-klippet)
 
-    // Components
     Rigidbody2D rb;
     SpriteRenderer sr;
-    Animator anim;
-
-    // State
+    Animator anim;                              
     bool facingRight = true;
+
+    [Header("Jumps")]
+    public int maxJumps = 2;
+    int jumpsLeft;
+
     public bool IsHidden { get; private set; }
 
     void Awake()
     {
-        rb   = GetComponent<Rigidbody2D>();
-        sr   = GetComponent<SpriteRenderer>();    // finns ofta på visual-barn; om så, dra upp den hit via Inspector eller hämta via GetComponentInChildren
-        anim = GetComponentInChildren<Animator>(); // kycklingens Animator sitter på barnet → InChildren funkar bra
-
+        rb = GetComponent<Rigidbody2D>();
+        sr = GetComponentInChildren<SpriteRenderer>();
+        anim = GetComponentInChildren<Animator>();
         jumpsLeft = maxJumps;
+        if (anim) anim.applyRootMotion = false;
     }
 
     void Update()
     {
-        // Låst när vi är gömda
-        if (IsHidden)
-        {
-            rb.velocity = Vector2.zero;
-            if (anim) anim.SetFloat("Speed", 0f);
-            return;
-        }
+        if (IsHidden) { rb.velocity = Vector2.zero; SetAnimIdle(); return; }
 
-        // --- Markkoll ---
-        bool grounded = false;
-        if (groundCheck)
-            grounded = Physics2D.OverlapCircle(groundCheck.position, groundCheckRadius, groundLayer);
-
+        // mark
+        bool grounded = Physics2D.OverlapCircle(groundCheck.position, groundCheckRadius, groundLayer);
         if (grounded) jumpsLeft = maxJumps;
 
-        // --- Rörelse i sidled ---
-        float x = Input.GetAxisRaw("Horizontal");          // -1,0,1
+        // sidled
+        float x = Input.GetAxisRaw("Horizontal");
         rb.velocity = new Vector2(x * moveSpeed, rb.velocity.y);
 
-        // --- Hopp ---
+        // hopp
         if (Input.GetButtonDown("Jump") && jumpsLeft > 0)
         {
-            Jump();
+            rb.velocity = new Vector2(rb.velocity.x, 0f);
+            rb.AddForce(Vector2.up * jumpForce, ForceMode2D.Impulse);
+            jumpsLeft--;
         }
 
-        // --- Vänd sprite ---
+        // vänd sprite
         if (x > 0 && !facingRight) Flip();
         else if (x < 0 && facingRight) Flip();
 
-        // --- Animation (0..1 beroende på fart) ---
+        // --- ANIM PARAMS ---
+        float speedAbs = Mathf.Abs(rb.velocity.x);
         if (anim)
         {
-            float speed01 = Mathf.Abs(rb.velocity.x) / Mathf.Max(0.001f, moveSpeed);
-            anim.SetFloat("Speed", speed01);   // styr Idle/Walk/Run i Animator
-            // Har du en "Grounded"-bool i Animator kan du avkommentera nästa rad:
-            // anim.SetBool("Grounded", grounded);
+            anim.SetFloat("Speed", speedAbs); // driver Ready/Walk
+
+            int state = 0;
+            if (speedAbs > 0.1f) state = 1;
+            if (speedAbs >= runThreshold) state = 2;
+            anim.SetInteger("State", state);
+
+            // 🔥 NYTT: Pausa animationen när vi hoppar
+            bool inAir = !grounded && Mathf.Abs(rb.velocity.y) > 0.01f;
+            anim.speed = inAir ? 0f : 1f;
         }
     }
 
-    void Jump()
+    void SetAnimIdle()
     {
-        // gör hopp höjd-konsistent
-        rb.velocity = new Vector2(rb.velocity.x, 0f);
-        rb.AddForce(Vector2.up * jumpForce, ForceMode2D.Impulse);
-        jumpsLeft--;
+        if (!anim) return;
+        anim.SetFloat("Speed", 0f);
+        anim.SetInteger("State", 0);
     }
 
     public void SetHidden(bool hidden)
     {
         IsHidden = hidden;
-
-        // Om din visuella kyckling är ett barnobjekt, kan du slå av/på den i stället:
-        // drag in referens till "visual"-objekt om du vill styra det specifikt.
-        // Här döljer vi SpriteRenderer om den sitter på samma GO:
         if (sr) sr.enabled = !hidden;
-
         rb.velocity = Vector2.zero;
+        SetAnimIdle();
     }
 
     void Flip()
     {
         facingRight = !facingRight;
-        var s = transform.localScale;
-        s.x *= -1f;
-        transform.localScale = s;
+        var s = transform.localScale; s.x *= -1f; transform.localScale = s;
     }
 
     void OnDrawGizmosSelected()

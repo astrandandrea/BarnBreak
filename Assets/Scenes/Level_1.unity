@@ -514,7 +514,7 @@ SpriteRenderer:
   m_SortingLayerID: -124831469
   m_SortingLayer: 2
   m_SortingOrder: 0
-  m_Sprite: {fileID: 21300000, guid: 7f45c6276b838412f8ab169e99814c36, type: 3}
+  m_Sprite: {fileID: 0}
   m_Color: {r: 0.509434, g: 0.39649343, b: 0.39649343, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -522,7 +522,7 @@ SpriteRenderer:
   m_Size: {x: 10.24, y: 10.24}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
-  m_WasSpriteAssigned: 1
+  m_WasSpriteAssigned: 0
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
 --- !u!61 &163202235
@@ -557,7 +557,7 @@ BoxCollider2D:
   m_IsTrigger: 1
   m_UsedByEffector: 0
   m_UsedByComposite: 0
-  m_Offset: {x: -0.027626038, y: -0.055252075}
+  m_Offset: {x: 0.68613434, y: 1.0153856}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
@@ -568,7 +568,7 @@ BoxCollider2D:
     adaptiveTiling: 0
   m_AutoTiling: 0
   serializedVersion: 2
-  m_Size: {x: 6.5804367, y: 8.62475}
+  m_Size: {x: 7.4369507, y: 10.766026}
   m_EdgeRadius: 0
 --- !u!4 &163202236
 Transform:
@@ -579,7 +579,7 @@ Transform:
   m_GameObject: {fileID: 163202232}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 47.4, y: 5.2, z: 0}
+  m_LocalPosition: {x: 50.75, y: 5.27, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 0}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1168,9 +1168,9 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
-  m_Sprite: {fileID: 21300000, guid: 1085eeae216cd4163bc51eb3a53788f2, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 19592ad4bb9d64d4da13e610ed959b64, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_FlipX: 0
+  m_FlipX: 1
   m_FlipY: 0
   m_DrawMode: 0
   m_Size: {x: 10.8, y: 10.8}
@@ -1188,7 +1188,7 @@ Transform:
   m_GameObject: {fileID: 357817635}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 61.96, y: 1.6, z: 0}
+  m_LocalPosition: {x: 61.4, y: 10.6, z: 0}
   m_LocalScale: {x: 5, y: 5, z: 1.5647}
   m_ConstrainProportionsScale: 0
   m_Children: []

@@ -2027,6 +2027,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: b9d32bdf7741c4e4f89c1b22a0e1077d, type: 3}
+--- !u!4 &711847017 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 7396367666656901526, guid: b9d32bdf7741c4e4f89c1b22a0e1077d, type: 3}
+  m_PrefabInstance: {fileID: 711847016}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &791222262
 GameObject:
   m_ObjectHideFlags: 0
@@ -2746,7 +2751,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 64
   runThreshold: 2
-  shadow: {fileID: 0}
+  shadow: {fileID: 711847017}
   shadowScaleMin: 0.8
   shadowScaleMax: 1
   maxJumps: 2

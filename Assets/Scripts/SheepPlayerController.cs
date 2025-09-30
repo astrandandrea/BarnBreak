@@ -12,11 +12,21 @@ public class SheepPlayerController : MonoBehaviour
     public LayerMask groundLayer;
 
     [Header("Anim")]
-    public float runThreshold = 2.0f;          // när vi vill byta till Run (om du använder Run-klippet)
+    public float runThreshold = 2.0f;
+
+    // SHADOW -------------------------
+    [Header("Shadow")]
+    public Transform shadow;                // dragga in din Shadow här
+    public float shadowScaleMin = 0.8f;     // hur liten skuggan blir i luften
+    public float shadowScaleMax = 1.0f;     // hur stor på mark
+    float shadowGroundY;                    // låst Y för skuggan
+    float shadowXOffset;                    // behåll start-offset i X
+    SpriteRenderer shadowSR;                // valfritt: tona skuggan
+    // ---------------------------------
 
     Rigidbody2D rb;
     SpriteRenderer sr;
-    Animator anim;                              
+    Animator anim;
     bool facingRight = true;
 
     [Header("Jumps")]
@@ -32,21 +42,26 @@ public class SheepPlayerController : MonoBehaviour
         anim = GetComponentInChildren<Animator>();
         jumpsLeft = maxJumps;
         if (anim) anim.applyRootMotion = false;
+
+        // SHADOW: spara startdata
+        if (shadow)
+        {
+            shadowGroundY = shadow.position.y;               // lås denna
+            shadowXOffset = shadow.position.x - transform.position.x;
+            shadowSR = shadow.GetComponent<SpriteRenderer>();
+        }
     }
 
     void Update()
     {
         if (IsHidden) { rb.velocity = Vector2.zero; SetAnimIdle(); return; }
 
-        // mark
         bool grounded = Physics2D.OverlapCircle(groundCheck.position, groundCheckRadius, groundLayer);
         if (grounded) jumpsLeft = maxJumps;
 
-        // sidled
         float x = Input.GetAxisRaw("Horizontal");
         rb.velocity = new Vector2(x * moveSpeed, rb.velocity.y);
 
-        // hopp
         if (Input.GetButtonDown("Jump") && jumpsLeft > 0)
         {
             rb.velocity = new Vector2(rb.velocity.x, 0f);
@@ -54,26 +69,49 @@ public class SheepPlayerController : MonoBehaviour
             jumpsLeft--;
         }
 
-        // vänd sprite
         if (x > 0 && !facingRight) Flip();
         else if (x < 0 && facingRight) Flip();
 
-        // --- ANIM PARAMS ---
         float speedAbs = Mathf.Abs(rb.velocity.x);
         if (anim)
         {
-            anim.SetFloat("Speed", speedAbs); // driver Ready/Walk
-
+            anim.SetFloat("Speed", speedAbs);
             int state = 0;
             if (speedAbs > 0.1f) state = 1;
             if (speedAbs >= runThreshold) state = 2;
             anim.SetInteger("State", state);
 
-            // 🔥 NYTT: Pausa animationen när vi hoppar
             bool inAir = !grounded && Mathf.Abs(rb.velocity.y) > 0.01f;
             anim.speed = inAir ? 0f : 1f;
         }
     }
+
+    // SHADOW: lås skuggan efter fysik/animation
+    void LateUpdate()
+    {
+        if (!shadow) return;
+
+        // håll kvar på mark-Y och följ spelaren i X
+        Vector3 p = shadow.position;
+        p.x = transform.position.x + shadowXOffset;
+        p.y = shadowGroundY;
+        shadow.position = p;
+        // p = 0;
+
+        // valfritt: skala/tona skuggan beroende på höjd
+        //float height = Mathf.Max(0f, transform.position.y - shadowGroundY);
+        //float t = Mathf.InverseLerp(0f, 1.5f, height); // 1.5 = “max hopp-höjd” att mappa mot
+        //float scale = Mathf.Lerp(shadowScaleMax, shadowScaleMin, t);
+        //shadow.localScale = new Vector3(scale, scale, 1f);
+
+        //if (shadowSR)
+        //{
+            //Color c = shadowSR.color;
+            //c.a = Mathf.Lerp(1f, 0.6f, t); // lite svagare i luften
+            //shadowSR.color = c;
+        //}
+    }
+    // ---------------------------------
 
     void SetAnimIdle()
     {
@@ -94,6 +132,14 @@ public class SheepPlayerController : MonoBehaviour
     {
         facingRight = !facingRight;
         var s = transform.localScale; s.x *= -1f; transform.localScale = s;
+
+        // spegla skuggan i X också om du vill
+        if (shadow)
+        {
+            var ss = shadow.localScale;
+            ss.x = Mathf.Abs(ss.x) * (facingRight ? 1f : -1f);
+            shadow.localScale = ss;
+        }
     }
 
     void OnDrawGizmosSelected()

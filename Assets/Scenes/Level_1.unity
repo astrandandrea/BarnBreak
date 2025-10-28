@@ -3819,6 +3819,7 @@ GameObject:
   - component: {fileID: 1483302572}
   - component: {fileID: 1483302574}
   - component: {fileID: 1483302575}
+  - component: {fileID: 1483302576}
   m_Layer: 0
   m_Name: lock
   m_TagString: Untagged
@@ -3951,8 +3952,22 @@ BoxCollider2D:
     adaptiveTiling: 0
   m_AutoTiling: 0
   serializedVersion: 2
-  m_Size: {x: 10.8, y: 10.8}
+  m_Size: {x: 7, y: 7}
   m_EdgeRadius: 0
+--- !u!114 &1483302576
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1483302571}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7651e36d7ad4b4ae8a959412564431c0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  speed: 6
+  scaleAmount: 0.3
 --- !u!1 &1558522365
 GameObject:
   m_ObjectHideFlags: 0

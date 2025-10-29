@@ -50,6 +50,23 @@ public class SheepPlayerController : MonoBehaviour
             shadowXOffset = shadow.position.x - transform.position.x;
             shadowSR = shadow.GetComponent<SpriteRenderer>();
         }
+
+                // 🔹 Läs vilken dörr man kom ifrån
+        string lastExit = PlayerPrefs.GetString("LastExitID", "");
+
+        if (!string.IsNullOrEmpty(lastExit))
+        {
+            // Leta upp spawnpunkten i scenen som matchar ID:t
+            LevelSpawnPoint[] spawns = FindObjectsOfType<LevelSpawnPoint>();
+            foreach (var spawn in spawns)
+            {
+                if (spawn.spawnID == lastExit)
+                {
+                    transform.position = spawn.transform.position;
+                    break;
+                }
+            }
+        }
     }
 
     void Update()

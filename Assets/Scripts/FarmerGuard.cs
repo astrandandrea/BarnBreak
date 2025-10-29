@@ -4,9 +4,9 @@ using UnityEngine.SceneManagement;
 public class FarmerGuard : MonoBehaviour
 {
     [Header("Refs")]
-    public Transform player;                 // Spelarens transform
-    public SheepPlayerController sheep;      // För IsHidden
-    public Transform visionVisual;           // Barn-objektet som visar synfältet (sätt i Inspector)
+    public Transform player;                 // Kycklingens transform
+    public SheepPlayerController sheep;      // För att läsa IsHidden
+    public Transform visionVisual;           // Röda synrutan
 
     [Header("Patrol")]
     public Transform wpA;
@@ -14,12 +14,15 @@ public class FarmerGuard : MonoBehaviour
     public float moveSpeed = 2.0f;
     public float waitAtEnds = 0.4f;
 
+    [Header("Chase Settings")]
+    public float chaseSpeed = 3.5f;
+
     [Header("Vision")]
-    public float viewDistance = 6f;          // Avstånd framför
-    public float viewHeight = 2.2f;          // Höjd på synfält
-    public float nearRadius = 1.2f;          // Fail-safe radie: för nära = upptäckt
-    public LayerMask obstacleMask;           // Ground/Environment etc
-    public float visionYOffset = 0f;         // Justera upp/ner i Inspector
+    public float viewDistance = 6f;          // Avstånd för röda rutan
+    public float viewHeight = 2.2f;
+    public float nearRadius = 1.2f;          // Direkt “touch” upptäckt
+    public LayerMask obstacleMask;
+    public float visionYOffset = 0f;
 
     [Header("Effects")]
     public Color calmColor = new Color(0f, 1f, 0f, 0.18f);
@@ -29,36 +32,61 @@ public class FarmerGuard : MonoBehaviour
     Transform currentTarget;
     float waitTimer = 0f;
 
-    // Håller reda på vilket håll bonden "tittar". Starta åt höger.
-    Vector2 facing = Vector2.right;
+    bool isChasing = false;
+    bool isAwareOfPlayer = false;
+    Transform chaseTarget;
 
-    // SpriteRenderer på samma objekt som denna komponent (för flipX)
+    Vector2 facing = Vector2.right;
     SpriteRenderer body;
+
+    float startY; // Lås Y-position
 
     void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
-        if (rb) rb.bodyType = RigidbodyType2D.Kinematic; // vi flyttar med Transform
-
-        // VIKTIGT: tilldela fältet, inte skapa en lokal variabel
+        if (rb) rb.bodyType = RigidbodyType2D.Kinematic;
         currentTarget = wpB;
-
-        // Hämta sprite-renderern för att kunna flippa visuellt
         body = GetComponent<SpriteRenderer>();
+
+        startY = transform.position.y; // Spara start-Y
     }
 
     void Update()
     {
-        Patrol();
+        bool canSeePlayer = DetectPlayer(); // används bara för “dödssyn”
 
-        bool detected = DetectPlayer();
-        if (detected)
+        // --- Om kycklingen inte är gömd ---
+        if (!sheep.IsHidden)
+        {
+            isAwareOfPlayer = true;
+            chaseTarget = player;
+            isChasing = true;
+        }
+        else
+        {
+            // Kycklingen gömmer sig → bonden tappar bort henne
+            isAwareOfPlayer = false;
+            isChasing = false;
+            currentTarget = (facing.x < 0f) ? wpA : wpB;
+        }
+
+        // --- Döda kycklingen endast när den är inom synfält ---
+        if (canSeePlayer && !sheep.IsHidden)
         {
             RestartLevel();
             return;
         }
 
-        UpdateVisionVisual(detected);
+        UpdateVisionVisual(canSeePlayer);
+    }
+
+    void FixedUpdate()
+    {
+        // Flytta bonden (körs i fysik-takt)
+        if (isChasing && isAwareOfPlayer)
+            ChasePlayer();
+        else
+            Patrol();
     }
 
     void Patrol()
@@ -67,10 +95,10 @@ public class FarmerGuard : MonoBehaviour
 
         Vector3 to = currentTarget.position - transform.position;
 
-        // Är vi framme vid wp?
+        // Är vi framme vid waypoint?
         if (to.magnitude < 0.05f)
         {
-            waitTimer += Time.deltaTime;
+            waitTimer += Time.fixedDeltaTime;
             if (waitTimer >= waitAtEnds)
             {
                 currentTarget = (currentTarget == wpA) ? wpB : wpA;
@@ -79,17 +107,39 @@ public class FarmerGuard : MonoBehaviour
             return;
         }
 
-        // Gå mot målet
         Vector3 dir = to.normalized;
-        transform.position += dir * moveSpeed * Time.deltaTime;
+        rb.MovePosition(rb.position + (Vector2)dir * moveSpeed * Time.fixedDeltaTime);
 
-        // Uppdatera facing vid rörelse längs X
+        // Uppdatera facing
         if (Mathf.Abs(dir.x) > 0.0001f)
             facing = new Vector2(Mathf.Sign(dir.x), 0f);
 
-        // Flippa spriten så att bonden "vänder sig"
         if (body != null)
             body.flipX = (facing.x < 0f);
+
+        // ✅ Lås Y så han inte sjunker
+        Vector3 p = transform.position;
+        p.y = startY;
+        transform.position = p;
+    }
+
+    void ChasePlayer()
+    {
+        if (chaseTarget == null) return;
+
+        Vector3 dir = (chaseTarget.position - transform.position).normalized;
+        rb.MovePosition(rb.position + (Vector2)dir * chaseSpeed * Time.fixedDeltaTime);
+
+        if (Mathf.Abs(dir.x) > 0.001f)
+            facing = new Vector2(Mathf.Sign(dir.x), 0f);
+
+        if (body != null)
+            body.flipX = (facing.x < 0f);
+
+        // ✅ Lås Y så han inte sjunker
+        Vector3 p = transform.position;
+        p.y = startY;
+        transform.position = p;
     }
 
     bool DetectPlayer()
@@ -97,13 +147,13 @@ public class FarmerGuard : MonoBehaviour
         if (!player || sheep == null) return false;
         if (sheep.IsHidden) return false;
 
-        // A) Fail-safe: för nära
+        // A) För nära = upptäckt direkt
         float dist = Vector2.Distance(player.position, transform.position);
         if (dist <= nearRadius) return true;
 
-        // B) Synfält framför bonden (använd bondens facing, inte world right)
-        Vector2 fwd = (facing.sqrMagnitude > 0f) ? facing.normalized : Vector2.right;
-        Vector2 center = (Vector2)transform.position + fwd * (viewDistance * 0.5f);
+        // B) Kontrollera om inom röda rutan (framför bonden)
+        float dirSign = Mathf.Sign(facing.x == 0 ? 1f : facing.x);
+        Vector2 center = (Vector2)transform.position + new Vector2(dirSign * (viewDistance * 0.5f), visionYOffset);
         Vector2 half = new Vector2(viewDistance * 0.5f, viewHeight * 0.5f);
 
         bool inRect =
@@ -112,9 +162,10 @@ public class FarmerGuard : MonoBehaviour
 
         if (!inRect) return false;
 
-        // C) Line of sight
+        // C) Line of sight – inget hinder mellan
         RaycastHit2D hit = Physics2D.Linecast(transform.position, player.position, obstacleMask);
-        if (hit.collider != null) return false;
+        if (hit.collider != null)
+            return false;
 
         return true;
     }
@@ -129,24 +180,27 @@ public class FarmerGuard : MonoBehaviour
     {
         if (!visionVisual) return;
 
-        // Placera rutan framför bonden (halva längden bort), och justera höjd
         float dirSign = Mathf.Sign((facing.x == 0f) ? 1f : facing.x);
-        visionVisual.localPosition = new Vector3(dirSign * (viewDistance * 0.5f), visionYOffset, 0f);
 
-        // Skala så att den matchar viewDistance x viewHeight
-        Vector3 targetScale = new Vector3(viewDistance * dirSign, viewHeight, 1f);
-        visionVisual.localScale = targetScale;
+        // Placera rutan på rätt sida om bonden
+        Vector3 pos = new Vector3(dirSign * (viewDistance * 0.5f), visionYOffset, 0f);
+        visionVisual.localPosition = pos;
 
-        // Färg vid upptäckt/ej upptäckt
+        // Håll skalan alltid positiv (pivot ska ej flytta rutan)
+        visionVisual.localScale = new Vector3(viewDistance, viewHeight, 1f);
+
+        // Rotera rutan istället för att flippa den
+        visionVisual.localRotation = Quaternion.Euler(0f, dirSign < 0 ? 180f : 0f, 0f);
+
         var sr = visionVisual.GetComponent<SpriteRenderer>();
-        if (sr != null) sr.color = spotted ? spottedColor : calmColor;
+        if (sr != null)
+            sr.color = spotted ? spottedColor : calmColor;
     }
 
     void OnDrawGizmosSelected()
     {
-        // Rita gizmos baserat på facing
-        Vector2 fwd = (facing.sqrMagnitude > 0f) ? facing.normalized : Vector2.right;
-        Vector2 center = (Vector2)transform.position + fwd * (viewDistance * 0.5f);
+        float dirSign = Mathf.Sign(facing.x == 0 ? 1f : facing.x);
+        Vector2 center = (Vector2)transform.position + new Vector2(dirSign * (viewDistance * 0.5f), visionYOffset);
         Vector2 half = new Vector2(viewDistance * 0.5f, viewHeight * 0.5f);
 
         Gizmos.color = Color.red * 0.6f;

@@ -8,6 +8,10 @@ public class LevelExit : MonoBehaviour
     [Header("Next Scene")]
     public string nextSceneName = "Level_2";
 
+    [Header("Door ID")]
+    public string exitID; // t.ex. "From_Level1"
+
+
     [Header("Input")]
     public KeyCode enterKey1 = KeyCode.W;
     public KeyCode enterKey2 = KeyCode.UpArrow;
@@ -57,8 +61,14 @@ public class LevelExit : MonoBehaviour
             {
                 if (prompt) prompt.SetActive(false);
                 EnsureFaderExists();
-                if (!s_IsFading)
-                    s_Host.StartCoroutine(FadeAndLoad(nextSceneName));   // <-- kör på hosten
+                    if (!s_IsFading)
+                    {
+                        // 🔹 Spara vilken dörr man gick igenom
+                        PlayerPrefs.SetString("LastExitID", exitID);
+                        PlayerPrefs.Save();
+
+                        s_Host.StartCoroutine(FadeAndLoad(nextSceneName));
+                    }
             }
             else
             {

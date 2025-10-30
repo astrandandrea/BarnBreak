@@ -1354,12 +1354,6 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-<<<<<<< HEAD
-  - component: {fileID: 77874863}
-  - component: {fileID: 77874864}
-  m_Layer: 0
-  m_Name: maze1
-=======
   - component: {fileID: 53018686}
   - component: {fileID: 53018685}
   - component: {fileID: 53018689}
@@ -1367,7 +1361,6 @@ GameObject:
   - component: {fileID: 53018687}
   m_Layer: 0
   m_Name: brunJord (4)
->>>>>>> parent of e364628 (level2)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1491,8 +1484,6 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
-<<<<<<< HEAD
-=======
 --- !u!4 &53018686
 Transform:
   m_ObjectHideFlags: 0
@@ -1571,7 +1562,6 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1.5944915, y: 10.8, z: 0.2}
   m_Center: {x: -8.802734, y: 0, z: 0}
->>>>>>> parent of e364628 (level2)
 --- !u!1 &85299148
 GameObject:
   m_ObjectHideFlags: 0
@@ -5334,15 +5324,9 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 423610176}
   serializedVersion: 2
-<<<<<<< HEAD
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 3.986, y: 0.029, z: 0}
-  m_LocalScale: {x: 1.5552695, y: 0.16919954, z: 1}
-=======
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 217.5187, y: -7.7209, z: 10}
   m_LocalScale: {x: 0.7742464, y: 0.37723303, z: 1}
->>>>>>> parent of e364628 (level2)
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 77874863}

@@ -6296,7 +6296,7 @@ Transform:
   m_GameObject: {fileID: 519420028}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -9.699298, y: 3.2399998, z: -10}
+  m_LocalPosition: {x: -9.695892, y: 3.2399998, z: -10}
   m_LocalScale: {x: 4, y: 4, z: 2.3466}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -16534,8 +16534,8 @@ Transform:
   m_GameObject: {fileID: 1220512199}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 48.67, y: 5.08, z: 0}
-  m_LocalScale: {x: 0.2466, y: 0.2466, z: 0.2466}
+  m_LocalPosition: {x: 49.74, y: 4.01, z: 0}
+  m_LocalScale: {x: 0.44474313, y: 0.44474313, z: 0.44474313}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -16603,6 +16603,9 @@ MonoBehaviour:
   mazeKeyController: {fileID: 394976480}
   mazePlayerSpawn: {fileID: 1458660278}
   doorReturnSpawn: {fileID: 879361367}
+  useSoftGate: 1
+  approachDirection: 0
+  gateMargin: 0.06
 --- !u!1 &1229544363
 GameObject:
   m_ObjectHideFlags: 0

@@ -57,7 +57,8 @@ public class DoorUnlock : MonoBehaviour
     private void StartMazeMiniGame()
     {
         // Stop & freeze player
-        if (sheepController) sheepController.enabled = false;
+        if (sheepController)
+            sheepController.enabled = false;
 
         if (sheepRb)
         {
@@ -91,26 +92,53 @@ public class DoorUnlock : MonoBehaviour
         if (unlocked) return;
         unlocked = true;
 
-        // Stop maze
+        // 1) Stop maze input & visuals
         if (mazeKeyController) mazeKeyController.SetActive(false);
         if (mazeRoot)          mazeRoot.SetActive(false);
 
-        // Teleport player back (prefer the explicit return spawn if provided)
+        // 2) Teleport player back (prefer explicit return spawn if provided)
         if (sheepController)
         {
             var targetPos = doorReturnSpawn ? doorReturnSpawn.position : savedPlayerPos;
             sheepController.transform.position = targetPos;
         }
 
-        // Unfreeze & re-enable control
-        if (sheepRb)         sheepRb.constraints = prevConstraints;
-        if (sheepController) sheepController.enabled = true;
+        // 3) Unfreeze & re-enable control (and unhide if your controller uses hiding)
+        if (sheepRb)
+        {
+            sheepRb.constraints = prevConstraints;
+            sheepRb.velocity = Vector2.zero;
+            sheepRb.angularVelocity = 0f;
+        }
 
-        // Swap doors
-        if (closedDoor)        closedDoor.SetActive(false);                  // hide solid closed door
-        if (openDoorRenderer)  openDoorRenderer.gameObject.SetActive(true);  // show open door
+        if (sheepController)
+        {
+            // If your SheepPlayerController has a Hide mechanic, ensure we’re visible/controllable.
+            // (This is a no-op if SetHidden doesn't exist in your script.)
+            try { sheepController.SetHidden(false); } catch { /* ignore if not implemented */ }
 
-        // Disable the lock so it can't be triggered again
+            sheepController.enabled = true;
+        }
+
+        // 4) Swap door visuals to opened
+        if (closedDoor)       closedDoor.SetActive(false);                  // hide solid closed door
+        if (openDoorRenderer) openDoorRenderer.gameObject.SetActive(true);  // show open door
+
+        // 5) Disable the lock so it can't be triggered again
         gameObject.SetActive(false);
+    }
+
+    private void OnDisable()
+    {
+        // Failsafe: if something disables the lock mid-maze, restore control.
+        if (!unlocked && sheepController)
+        {
+            if (mazeKeyController) mazeKeyController.SetActive(false);
+            if (mazeRoot)          mazeRoot.SetActive(false);
+
+            if (sheepRb) sheepRb.constraints = prevConstraints;
+            try { sheepController.SetHidden(false); } catch { }
+            sheepController.enabled = true;
+        }
     }
 }

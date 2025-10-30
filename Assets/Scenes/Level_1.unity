@@ -3589,16 +3589,10 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-<<<<<<< Updated upstream
-  - component: {fileID: 598681973}
-  - component: {fileID: 598681974}
-  - component: {fileID: 598681975}
-=======
   - component: {fileID: 612409918}
   - component: {fileID: 612409917}
   - component: {fileID: 612409916}
   - component: {fileID: 612409919}
->>>>>>> Stashed changes
   m_Layer: 0
   m_Name: Square (18)
   m_TagString: Untagged
@@ -3679,75 +3673,6 @@ BoxCollider2D:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-<<<<<<< Updated upstream
-  m_GameObject: {fileID: 598681972}
-=======
-  m_GameObject: {fileID: 612409915}
->>>>>>> Stashed changes
-  m_Enabled: 1
-  m_Density: 1
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_ForceSendLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_ForceReceiveLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_ContactCaptureLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_CallbackLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_IsTrigger: 1
-  m_UsedByEffector: 0
-  m_UsedByComposite: 0
-<<<<<<< Updated upstream
-  m_Offset: {x: 0, y: 0}
-  m_SpriteTilingProperty:
-    border: {x: 0, y: 0, z: 0, w: 0}
-    pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 1, y: 1}
-    newSize: {x: 1, y: 1}
-    adaptiveTilingThreshold: 0.5
-    drawMode: 0
-    adaptiveTiling: 0
-  m_AutoTiling: 0
-  serializedVersion: 2
-  m_Size: {x: 1, y: 1}
-  m_EdgeRadius: 0
---- !u!1 &612409915
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 612409918}
-  - component: {fileID: 612409917}
-  - component: {fileID: 612409916}
-  - component: {fileID: 612409919}
-  m_Layer: 0
-  m_Name: HayBale
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!61 &612409916
-BoxCollider2D:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 612409915}
   m_Enabled: 1
   m_Density: 1
@@ -3774,8 +3699,6 @@ BoxCollider2D:
   m_IsTrigger: 1
   m_UsedByEffector: 0
   m_UsedByComposite: 0
-=======
->>>>>>> Stashed changes
   m_Offset: {x: 0.059485197, y: -0.17460406}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
@@ -3865,8 +3788,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 612409915}
-<<<<<<< Updated upstream
-<<<<<<< Updated upstream
+
   m_Enabled: 0
   m_Density: 1
   m_Material: {fileID: 0}
@@ -4210,9 +4132,7 @@ BoxCollider2D:
   serializedVersion: 2
   m_Size: {x: 1, y: 1}
   m_EdgeRadius: 0
-=======
-=======
->>>>>>> Stashed changes
+
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 005a9e4d106444230b2a0414b24513e0, type: 3}
@@ -4227,10 +4147,7 @@ BoxCollider2D:
   prompt: {fileID: 0}
   liftHeight: 0.5
   liftSpeed: 3
-<<<<<<< Updated upstream
->>>>>>> Stashed changes
-=======
->>>>>>> Stashed changes
+
 --- !u!1001 &711847016
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -5479,8 +5396,7 @@ MonoBehaviour:
   exitKey1: 115
   exitKey2: 274
   prompt: {fileID: 0}
-<<<<<<< Updated upstream
-<<<<<<< Updated upstream
+
 --- !u!1 &1007578067
 GameObject:
   m_ObjectHideFlags: 0
@@ -6001,14 +5917,13 @@ BoxCollider2D:
   serializedVersion: 2
   m_Size: {x: 1, y: 1}
   m_EdgeRadius: 0
-=======
+
   liftHeight: 0.5
   liftSpeed: 3
->>>>>>> Stashed changes
-=======
+
   liftHeight: 0.5
   liftSpeed: 3
->>>>>>> Stashed changes
+
 --- !u!1 &1065773198
 GameObject:
   m_ObjectHideFlags: 0

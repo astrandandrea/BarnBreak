@@ -20,4 +20,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Epilogue.unity
     guid: 0cf704f0ca4ae4cf9ab3fdd5bfdf29ca
+  - enabled: 1
+    path: Assets/Scenes/GameOver.unity
+    guid: 8a3daa811ffc74d0d91a468bf897cda2
   m_configObjects: {}

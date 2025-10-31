@@ -79,12 +79,20 @@ public class SheepPlayerController : MonoBehaviour
         float x = Input.GetAxisRaw("Horizontal");
         rb.velocity = new Vector2(x * moveSpeed, rb.velocity.y);
 
-        if (Input.GetButtonDown("Jump") && jumpsLeft > 0)
+    if (Input.GetButtonDown("Jump") && jumpsLeft > 0)
+    {
+        rb.velocity = new Vector2(rb.velocity.x, 0f);
+        rb.AddForce(Vector2.up * jumpForce, ForceMode2D.Impulse);
+        jumpsLeft--;
+
+        // ✅ Only play sound when an actual jump happens
+        ChickenJump cj = GetComponent<ChickenJump>();
+        if (cj != null)
         {
-            rb.velocity = new Vector2(rb.velocity.x, 0f);
-            rb.AddForce(Vector2.up * jumpForce, ForceMode2D.Impulse);
-            jumpsLeft--;
+            cj.PlayJumpSound();
         }
+    }
+
 
         if (x > 0 && !facingRight) Flip();
         else if (x < 0 && facingRight) Flip();

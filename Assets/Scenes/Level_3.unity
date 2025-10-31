@@ -16780,7 +16780,7 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
   m_audioClip: {fileID: 8300000, guid: ecb01975200d4407c802a0a42bdd6dc3, type: 3}
-  m_PlayOnAwake: 1
+  m_PlayOnAwake: 0
   m_Volume: 1
   m_Pitch: 1
   Loop: 0
@@ -22574,7 +22574,7 @@ AudioSource:
   OutputAudioMixerGroup: {fileID: 0}
   m_audioClip: {fileID: 8300000, guid: ce7b11c48323849b791d2b6431a64455, type: 3}
   m_PlayOnAwake: 0
-  m_Volume: 1
+  m_Volume: 0.741
   m_Pitch: 1
   Loop: 1
   Mute: 0
@@ -22667,7 +22667,7 @@ Transform:
   m_GameObject: {fileID: 1636194804}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 267.4, y: 2.9, z: -0.83997905}
+  m_LocalPosition: {x: 269.4, y: 2.9, z: -0.83997905}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -23995,7 +23995,6 @@ GameObject:
   - component: {fileID: 1776343810}
   - component: {fileID: 1776343809}
   - component: {fileID: 1776343808}
-  - component: {fileID: 1776343807}
   m_Layer: 0
   m_Name: BackgroundMusic
   m_TagString: Untagged
@@ -24003,18 +24002,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1776343807
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1776343806}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3643759da022f4880b97a82fd2d652ae, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!61 &1776343808
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -24071,10 +24058,10 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
   m_audioClip: {fileID: 8300000, guid: c65dd07e7f142400c8ae3587859cda91, type: 3}
-  m_PlayOnAwake: 0
+  m_PlayOnAwake: 1
   m_Volume: 0.163
   m_Pitch: 1
-  Loop: 1
+  Loop: 0
   Mute: 0
   Spatialize: 0
   SpatializePostEffects: 0
@@ -30175,6 +30162,7 @@ SceneRoots:
   - {fileID: 469339155}
   - {fileID: 1329778247}
   - {fileID: 189523098}
+  - {fileID: 1636194807}
   - {fileID: 1776343810}
   - {fileID: 666473747}
   - {fileID: 1686952084}
@@ -30189,6 +30177,5 @@ SceneRoots:
   - {fileID: 90470266}
   - {fileID: 233992417}
   - {fileID: 1172666385}
-  - {fileID: 1636194807}
   - {fileID: 453772300}
   - {fileID: 563311790}

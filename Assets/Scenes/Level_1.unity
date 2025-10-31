@@ -8120,7 +8120,7 @@ MonoBehaviour:
   mazeRoot: {fileID: 2105782550}
   mazeKeyController: {fileID: 1549156214}
   mazePlayerSpawn: {fileID: 953371972}
-  doorReturnSpawn: {fileID: 0}
+  doorReturnSpawn: {fileID: 1882981551}
   useSoftGate: 1
   approachDirection: 0
   gateMargin: 0.06

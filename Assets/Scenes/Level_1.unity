@@ -8120,7 +8120,10 @@ MonoBehaviour:
   mazeRoot: {fileID: 2105782550}
   mazeKeyController: {fileID: 1549156214}
   mazePlayerSpawn: {fileID: 953371972}
-  doorReturnSpawn: {fileID: 1882981551}
+  doorReturnSpawn: {fileID: 0}
+  useSoftGate: 1
+  approachDirection: 0
+  gateMargin: 0.06
 --- !u!61 &1483302575
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -10599,7 +10602,7 @@ Transform:
   m_GameObject: {fileID: 1882981550}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.01, y: -3.59, z: 0}
+  m_LocalPosition: {x: 0.01, y: -3.44, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

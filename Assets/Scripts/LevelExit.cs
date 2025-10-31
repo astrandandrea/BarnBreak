@@ -9,8 +9,7 @@ public class LevelExit : MonoBehaviour
     public string nextSceneName = "Level_2";
 
     [Header("Door ID")]
-    public string exitID; // t.ex. "From_Level1"
-
+    public string exitID; // e.g. "From_Level2"
 
     [Header("Input")]
     public KeyCode enterKey1 = KeyCode.W;
@@ -23,17 +22,15 @@ public class LevelExit : MonoBehaviour
     [Range(0.05f, 5f)] public float fadeDuration = 0.6f;
     public AnimationCurve fadeCurve = AnimationCurve.EaseInOut(0, 0, 1, 1);
 
-    bool playerInTrigger;
+    private bool playerInTrigger;
 
-    // --- Persistenta grejer ---
-    static CanvasGroup s_Fader;
-    static bool s_IsFading;
-    static FaderHost s_Host;              // <- Håller coroutines över scenbyten
+    // ---- Persistent (static) helpers ----
+    private static CanvasGroup s_Fader;
+    private static bool s_IsFading;
+    private static FaderHost s_Host;   // runs coroutines across scene loads
+    private class FaderHost : MonoBehaviour { } // empty on purpose
 
-    // Tom komponent bara för att få StartCoroutine på ett persistent objekt
-    private class FaderHost : MonoBehaviour { }
-
-    void OnTriggerEnter2D(Collider2D other)
+    private void OnTriggerEnter2D(Collider2D other)
     {
         if (other.CompareTag("Player") || other.GetComponent<SheepPlayerController>() != null)
         {
@@ -42,7 +39,7 @@ public class LevelExit : MonoBehaviour
         }
     }
 
-    void OnTriggerExit2D(Collider2D other)
+    private void OnTriggerExit2D(Collider2D other)
     {
         if (other.CompareTag("Player") || other.GetComponent<SheepPlayerController>() != null)
         {
@@ -51,101 +48,152 @@ public class LevelExit : MonoBehaviour
         }
     }
 
-    void Update()
+    private void Update()
     {
         if (!playerInTrigger) return;
 
         if (Input.GetKeyDown(enterKey1) || Input.GetKeyDown(enterKey2))
         {
-            if (!string.IsNullOrEmpty(nextSceneName))
+            if (string.IsNullOrEmpty(nextSceneName))
             {
-                if (prompt) prompt.SetActive(false);
-                EnsureFaderExists();
-                    if (!s_IsFading)
-                    {
-                        // 🔹 Spara vilken dörr man gick igenom
-                        PlayerPrefs.SetString("LastExitID", exitID);
-                        PlayerPrefs.Save();
+                Debug.LogWarning("LevelExit: 'nextSceneName' is empty. Set it in the Inspector.");
+                return;
+            }
 
-                        s_Host.StartCoroutine(FadeAndLoad(nextSceneName));
-                    }
-            }
-            else
-            {
-                Debug.LogWarning("LevelExit: nextSceneName är tomt – fyll i scen-namnet i Inspector.");
-            }
+            if (prompt) prompt.SetActive(false);
+
+            EnsureFaderExists();                 // ensure fader + host exist
+            if (s_IsFading || s_Host == null) return;
+
+            // Remember which exit was used (for spawn logic in the next scene)
+            PlayerPrefs.SetString("LastExitID", exitID);
+            PlayerPrefs.Save();
+
+            Debug.Log($"LevelExit: starting transition to '{nextSceneName}' via exitID '{exitID}'.");
+            s_Host.StartCoroutine(FadeAndLoad(nextSceneName));
         }
     }
 
-    IEnumerator FadeAndLoad(string sceneName)
+    private static IEnumerator FadeAndLoad(string sceneName)
     {
+        EnsureFaderExists();
         s_IsFading = true;
 
-        // Fade till svart
+        // Fade to black
         yield return FadeTo(1f);
 
-        // Ladda scen asynkront
-        var op = SceneManager.LoadSceneAsync(sceneName);
-        while (!op.isDone) yield return null;
+        // Load the next scene
+        Debug.Log($"LevelExit: loading scene '{sceneName}'...");
+        AsyncOperation op = null;
+        try
+        {
+            op = SceneManager.LoadSceneAsync(sceneName);
+        }
+        catch (System.SystemException e)
+        {
+            Debug.LogError($"LevelExit: LoadSceneAsync exception for '{sceneName}'. {e}");
+        }
 
-        // Vänta en frame för att nya scenens UI/layout ska hinna initieras
+        if (op != null)
+        {
+            while (!op.isDone) yield return null;
+        }
+
+        // Give the new scene one frame to initialize UI/layout
         yield return null;
 
-        // Fade från svart
+        // Failsafe: even if other scripts are erroring, force the fade-in
         yield return FadeTo(0f);
 
         s_IsFading = false;
+        Debug.Log("LevelExit: transition complete.");
     }
 
-    IEnumerator FadeTo(float target)
+    private static IEnumerator FadeTo(float target)
     {
+        EnsureFaderExists();
+        if (s_Fader == null) yield break; // final guard
+
         float start = s_Fader.alpha;
         float t = 0f;
-        while (t < fadeDuration)
+
+        while (t < fadeDurationStatic)
         {
             t += Time.unscaledDeltaTime;
-            float p = Mathf.Clamp01(t / fadeDuration);
-            s_Fader.alpha = Mathf.Lerp(start, target, fadeCurve.Evaluate(p));
+            float p = Mathf.Clamp01(t / fadeDurationStatic);
+            s_Fader.alpha = Mathf.Lerp(start, target, fadeCurveStatic.Evaluate(p));
+
+            // Don’t block clicks when invisible
+            s_Fader.blocksRaycasts = s_Fader.alpha > 0.001f;
             yield return null;
         }
+
         s_Fader.alpha = target;
+        s_Fader.blocksRaycasts = s_Fader.alpha > 0.001f;
     }
 
-    void EnsureFaderExists()
+    // Mirror instance-configured fade settings into static fields used by static coroutines.
+    private static float fadeDurationStatic = 0.6f;
+    private static AnimationCurve fadeCurveStatic = AnimationCurve.EaseInOut(0, 0, 1, 1);
+
+    /// <summary>
+    /// Creates (once) the persistent fader canvas + coroutine host, and syncs fade settings.
+    /// Can be called safely multiple times.
+    /// </summary>
+    private static void EnsureFaderExists()
     {
         if (s_Fader != null && s_Host != null) return;
 
-        // Root som överlever scenbyten
-        var root = new GameObject("AutoScreenFader");
-        DontDestroyOnLoad(root);
+        GameObject root;
 
-        // Host för coroutines (måste vara en MonoBehaviour)
-        s_Host = root.AddComponent<FaderHost>();
+        if (s_Host == null || s_Host.gameObject == null)
+        {
+            root = new GameObject("AutoScreenFader");
+            Object.DontDestroyOnLoad(root);
+            s_Host = root.AddComponent<FaderHost>();
+        }
+        else
+        {
+            root = s_Host.gameObject;
+        }
 
-        // Canvas
-        var canvasGO = new GameObject("Canvas", typeof(Canvas));
-        canvasGO.transform.SetParent(root.transform, false);
-        var canvas = canvasGO.GetComponent<Canvas>();
-        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 9999;
+        if (s_Fader == null)
+        {
+            // Canvas
+            var canvasGO = new GameObject("Canvas", typeof(Canvas));
+            canvasGO.transform.SetParent(root.transform, false);
+            var canvas = canvasGO.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 9999;
 
-        // Svart overlay
-        var imgGO = new GameObject("Black", typeof(RectTransform), typeof(Image), typeof(CanvasGroup));
-        imgGO.transform.SetParent(canvasGO.transform, false);
+            // Fullscreen black with CanvasGroup
+            var imgGO = new GameObject("Black", typeof(RectTransform), typeof(Image), typeof(CanvasGroup));
+            imgGO.transform.SetParent(canvasGO.transform, false);
 
-        var rt = imgGO.GetComponent<RectTransform>();
-        rt.anchorMin = Vector2.zero;
-        rt.anchorMax = Vector2.one;
-        rt.offsetMin = Vector2.zero;
-        rt.offsetMax = Vector2.zero;
+            var rt = imgGO.GetComponent<RectTransform>();
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
 
-        var img = imgGO.GetComponent<Image>();
-        img.color = Color.black;
-        img.raycastTarget = true; // blockera klick under fade
+            var img = imgGO.GetComponent<Image>();
+            img.color = Color.black;
+            img.raycastTarget = true;
 
-        s_Fader = imgGO.GetComponent<CanvasGroup>();
-        s_Fader.alpha = 0f;
-        s_Fader.interactable = false;
-        s_Fader.blocksRaycasts = true;
+            s_Fader = imgGO.GetComponent<CanvasGroup>();
+            s_Fader.alpha = 0f;
+            s_Fader.interactable = false;
+            s_Fader.blocksRaycasts = false;
+        }
+
+        // Sync latest settings from any LevelExit in the scene
+        var anyExit = Object.FindObjectOfType<LevelExit>();
+        if (anyExit != null)
+        {
+            fadeDurationStatic = Mathf.Max(0.01f, anyExit.fadeDuration);
+            fadeCurveStatic = anyExit.fadeCurve != null
+                ? new AnimationCurve(anyExit.fadeCurve.keys)
+                : AnimationCurve.EaseInOut(0, 0, 1, 1);
+        }
     }
 }

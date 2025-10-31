@@ -1,21 +1,30 @@
+// KillZoneSimple.cs  (put on all hazards)
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
-public class KillZone : MonoBehaviour
+[RequireComponent(typeof(Collider2D))]
+public class KillZoneSimple : MonoBehaviour
 {
-    public Transform respawnPoint; // sätts i Inspector
+    public string respawnId = "Respawn";
 
-    private void OnTriggerEnter2D(Collider2D other)
+    void Reset() { GetComponent<Collider2D>().isTrigger = true; }
+
+    void OnTriggerEnter2D(Collider2D other)  { TryLose(other.gameObject); }
+    void OnCollisionEnter2D(Collision2D col) { TryLose(col.gameObject); }
+
+    void TryLose(GameObject hit)
     {
-        var player = other.GetComponent<SheepPlayerController>();
-        if (player != null)
-        {
-            // flytta spelaren tillbaka till respawn
-            player.transform.position = respawnPoint.position;
+        bool isPlayer = hit.CompareTag("Player") ||
+                        hit.transform.root.CompareTag("Player") ||
+                        hit.GetComponentInParent<SheepPlayerController>() != null;
+        if (!isPlayer) return;
 
-            // nollställ hastigheten så den inte "flyger iväg"
-            var rb = player.GetComponent<Rigidbody2D>();
-            if (rb != null)
-                rb.velocity = Vector2.zero;
-        }
+        // Store where to go back and where to spawn
+        PlayerPrefs.SetString("RespawnScene", SceneManager.GetActiveScene().name);
+        PlayerPrefs.SetString("LastExitID", respawnId);
+        PlayerPrefs.Save();
+
+        Debug.Log("[KillZoneSimple] Loading GameOver scene…");
+        SceneManager.LoadScene("GameOver");
     }
 }
